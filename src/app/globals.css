@@ -1,0 +1,240 @@
+@import "tailwindcss";
+
+/* Design tokens. Change colours, type and motion here, never inside a component. */
+@theme {
+  --color-ink: #050f2e;
+  --color-navy: #061b50;
+  --color-blue: #0c347d;
+  --color-azure: #2f6fe4;
+  --color-orange: #ff6a13;
+  --color-flame: #f52a07;
+  --color-amber: #ff9e0f;
+  --color-mist: #f3f5fa;
+  --color-line: #dde3f0;
+  --color-slate: #54607d;
+
+  --font-sans: "Space Grotesk Variable", system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-marquee-left: marquee 48s linear infinite;
+  --animate-marquee-right: marquee 56s linear infinite reverse;
+
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--color-mist);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  /*
+   * Deters casual copying: no drag, no long-press save, no "Save image" on right-click
+   * (clicks fall through to the parent). It cannot stop screenshots or developer tools.
+   */
+  img {
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+  }
+  :focus-visible { outline: 3px solid var(--color-azure); outline-offset: 3px; }
+  ::selection { background: var(--color-orange); color: #fff; }
+}
+
+@layer components {
+  /* The one vertical rhythm between modules. Sections take their natural height; never force a full screen. */
+  .section-y { padding-block: clamp(1.75rem, 3.2vw, 2.75rem); }
+  section[id] { scroll-margin-top: 5rem; }
+
+  .shell { width: min(1320px, 100% - 2.5rem); margin-inline: auto; }
+  .display { font-weight: 800; letter-spacing: -0.028em; line-height: 0.98; }
+  .title-xl { font-size: clamp(2.6rem, 6.4vw, 5rem); }
+  .title-lg { font-size: clamp(2.1rem, 4.6vw, 3.6rem); }
+
+  /* Film grain laid over the aurora and dark sections. */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+    mix-blend-mode: soft-light;
+    opacity: 0.7;
+  }
+
+  /* Pale orange and blue light, low opacity. */
+  .aurora {
+    background:
+      radial-gradient(38% 52% at 46% 8%, rgb(255 106 19 / 0.34), transparent 72%),
+      radial-gradient(42% 50% at 2% 92%, rgb(47 111 228 / 0.36), transparent 72%),
+      radial-gradient(44% 48% at 98% 16%, rgb(47 111 228 / 0.2), transparent 72%),
+      radial-gradient(50% 36% at 84% 80%, rgb(255 106 19 / 0.24), transparent 72%),
+      #f3f5fa;
+  }
+
+  .night {
+    background:
+      radial-gradient(60% 45% at 50% 18%, rgb(47 111 228 / 0.28), transparent 70%),
+      linear-gradient(180deg, #061b50, #050f2e);
+    color: #fff;
+  }
+
+  .glass {
+    background: rgb(255 255 255 / 0.84);
+    border: 1px solid rgb(255 255 255 / 0.8);
+    box-shadow: 0 18px 50px -24px rgb(6 27 80 / 0.35);
+    backdrop-filter: blur(14px);
+  }
+  .glass-dark {
+    background: rgb(255 255 255 / 0.07);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    box-shadow: 0 24px 50px -30px rgb(0 0 0 / 0.8);
+  }
+
+  /* Surface of a coded data card: white with a faint blue top and orange corner. */
+  .card-face {
+    background:
+      radial-gradient(90% 45% at 100% 100%, rgb(255 106 19 / 0.12), transparent 70%),
+      linear-gradient(165deg, #eaf1ff, #fff 38%);
+  }
+
+  /* Signature button: textured orange with two crease ticks on the sides. */
+  .btn-crease {
+    position: relative;
+    background:
+      radial-gradient(40% 90% at 20% 30%, rgb(255 158 15 / 0.75), transparent 70%),
+      radial-gradient(35% 90% at 75% 80%, rgb(245 42 7 / 0.85), transparent 70%),
+      var(--color-orange);
+    background-size: 140% 140%;
+    box-shadow: 0 16px 30px -14px rgb(245 42 7 / 0.75);
+    transition: background-position 0.5s var(--ease-out-expo), transform 0.3s var(--ease-out-expo);
+  }
+  .btn-crease:hover { background-position: 100% 100%; transform: translateY(-2px); }
+  .btn-crease::before, .btn-crease::after {
+    content: "";
+    position: absolute;
+    top: 30%;
+    height: 40%;
+    width: 4px;
+    background: #fff;
+  }
+  .btn-crease::before { left: 0; border-radius: 0 3px 3px 0; }
+  .btn-crease::after { right: 0; border-radius: 3px 0 0 3px; }
+
+  .marquee-mask:hover > * { animation-play-state: paused; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+/*
+ * Card wheel, proportioned after kreeda.tech: 36 cards, 10 degrees apart, about 21px gaps.
+ * Everything derives from --card-w, so the spacing holds at every screen width.
+ */
+.arch {
+  --card-w: clamp(118px, 9.85vw, 200px);
+  --pivot: calc(var(--card-w) * 7.2);
+  height: calc(var(--card-w) * 1.5);
+}
+.arch-wheel {
+  position: absolute;
+  inset: 0 0 auto 0;
+  transform-origin: 50% var(--pivot);
+  animation: wheel 360s linear 1.7s infinite;
+}
+.arch-card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card-w);
+  aspect-ratio: 3 / 4;
+  transform-origin: 50% var(--pivot);
+  transform: translateX(-50%) rotate(var(--angle));
+}
+.arch-card[data-fan] {
+  animation: fan 1.7s var(--ease-out-expo) both;
+  animation-delay: var(--delay);
+}
+@keyframes wheel {
+  to { transform: rotate(360deg); }
+}
+.hero-copy > * { animation: rise 0.8s var(--ease-out-expo) both; animation-delay: 0.9s; }
+.hero-copy > * + * { animation-delay: 1.05s; }
+
+/* Hero cold open: cards arrive as one deck, then fan out into the arch. */
+@keyframes fan {
+  0% { opacity: 0; transform: translate(-50%, 60vh) rotate(0deg) scale(0.6); }
+  35% { opacity: 1; transform: translate(-50%, 22vh) rotate(0deg) scale(0.7); }
+  100% { opacity: 1; transform: translateX(-50%) rotate(var(--angle)); }
+}
+
+/* A hand of cards: each turns about a shared point below the hand, and lifts on hover. */
+.hand-card {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  width: 34%;
+  border: 4px solid #fff;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: -14px 18px 36px -18px rgb(6 27 80 / 0.5);
+  transform-origin: 50% 180%;
+  transform: translateX(-50%) rotate(var(--angle));
+  transition: transform 0.45s var(--ease-out-expo);
+  animation: deal 0.9s var(--ease-out-expo) var(--delay) backwards;
+}
+.hand-card:hover {
+  transform: translateX(-50%) rotate(var(--angle)) translateY(-9%);
+}
+@keyframes deal {
+  from { opacity: 0; transform: translateX(-50%) rotate(0deg) translateY(12%); }
+}
+
+/* Route change: the curtain lifts off the new page. It rests off screen, so it never blocks. */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: var(--color-navy);
+  border-bottom: 6px solid var(--color-orange);
+  border-radius: 0 0 50% 50% / 0 0 14% 14%;
+  transform: translateY(-125%);
+  animation: curtain 0.85s cubic-bezier(0.7, 0, 0.2, 1) backwards;
+}
+.page-enter { animation: rise 0.8s var(--ease-out-expo) 0.3s backwards; }
+@keyframes curtain {
+  from { transform: none; }
+}
+
+/* Scroll entrances, tied to the scroll position. Browsers without view timelines show content as is. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+  .reveal-2 { animation-range: entry 5% entry 45%; }
+  .reveal-3 { animation-range: entry 10% entry 55%; }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(64px) scale(0.94); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
